@@ -49,7 +49,7 @@ const LearningFeaturesLesPrivateTk = () => {
             <div className="feature-content-lesprivate-tk">
               <h3 className="feature-title">{feature.title}</h3>
 
-              <p className="feature-description-v2">{feature.description}</p>
+              <p className="feature-description-tk">{feature.description}</p>
             </div>
           </div>
         ))}

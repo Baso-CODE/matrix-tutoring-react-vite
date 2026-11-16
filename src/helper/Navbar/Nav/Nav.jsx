@@ -5,134 +5,98 @@ import NavDescktop from "../NavDescktop/NavDescktop";
 import NavMobile from "../NavMobile/NavMobile";
 import "./Nav.css";
 
-const Nav = () => {
+// Simpan di luar komponen agar tidak dibuat ulang setiap render.
+const CS_LIST = [
+  { name: "Ms. Dita", phone: "6285817279118" },
+  { name: "Ms. Eka", phone: "6287783999349" },
+  { name: "Ms. Linda", phone: "6285747281466" },
+  { name: "Ms. Syifa", phone: "628131971916" },
+];
+
+export default function Nav() {
   const navRef = useRef(null);
-
   const [isScrolled, setIsScrolled] = useState(false);
-
-  const csList = [
-    {
-      name: "Ms. Dita",
-      phone: "6285817279118",
-    },
-    {
-      name: "Ms. Eka",
-      phone: "6287783999349",
-    },
-    {
-      name: "Ms. Linda",
-      phone: "6285747281466",
-    },
-    {
-      name: "Ms. Syifa",
-      phone: "628131971916",
-    },
-  ];
-
   const [currentCsIndex, setCurrentCsIndex] = useState(0);
 
+  // Mempertahankan rotasi CS yang sudah ada.
   useEffect(() => {
-    const savedIndex = localStorage.getItem("matrix_cs_rotation_index");
+    try {
+      const saved = localStorage.getItem("matrix_cs_rotation_index");
+      const parsed = saved === null ? -1 : Number.parseInt(saved, 10);
+      const next = Number.isFinite(parsed) ? (parsed + 1) % CS_LIST.length : 0;
 
-    if (savedIndex !== null) {
-      const parsedIndex = Number.parseInt(savedIndex, 10);
-
-      if (!Number.isNaN(parsedIndex)) {
-        const nextIndex = (parsedIndex + 1) % csList.length;
-
-        setCurrentCsIndex(nextIndex);
-
-        localStorage.setItem("matrix_cs_rotation_index", nextIndex.toString());
-      }
-    } else {
-      localStorage.setItem("matrix_cs_rotation_index", "0");
-
+      setCurrentCsIndex(next);
+      localStorage.setItem("matrix_cs_rotation_index", String(next));
+    } catch {
       setCurrentCsIndex(0);
     }
-  }, [csList.length]);
-
-  const handleConsultationClick = () => {
-    const activeCs = csList[currentCsIndex];
-
-    const messageTemplate = `Halo ${activeCs.name} https://apps.bimbelmatrix.com/, saya ingin tanya program belajar untuk\n\nKelas : \nMapel : \nKurikulum : \nWilayah : `;
-
-    const finalUrl = `https://api.whatsapp.com/send?phone=${
-      activeCs.phone
-    }&text=${encodeURIComponent(messageTemplate)}`;
-
-    const nextIndex = (currentCsIndex + 1) % csList.length;
-
-    localStorage.setItem("matrix_cs_rotation_index", nextIndex.toString());
-
-    setCurrentCsIndex(nextIndex);
-
-    window.open(finalUrl, "_blank", "noopener,noreferrer");
-  };
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 24);
-    };
-
-    handleScroll();
-
-    window.addEventListener("scroll", handleScroll, {
-      passive: true,
-    });
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
   }, []);
 
   useEffect(() => {
-    const nav = navRef.current;
+    const update = () => setIsScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
 
-    if (!nav) return;
+  useEffect(() => {
+    const element = navRef.current;
+    if (!element) return;
 
-    const setHeight = () => {
+    const updateHeight = () => {
       document.documentElement.style.setProperty(
         "--navbar-height",
-        `${nav.offsetHeight}px`,
+        `${element.offsetHeight}px`,
       );
     };
 
-    setHeight();
-
-    const observer = new ResizeObserver(setHeight);
-
-    observer.observe(nav);
-
-    return () => {
-      observer.disconnect();
-    };
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
 
+  const handleConsultationClick = () => {
+    const active = CS_LIST[currentCsIndex];
+    const message = `Halo ${active.name} https://apps.bimbelmatrix.com/, saya ingin tanya program belajar untuk\n\nKelas : \nMapel : \nKurikulum : \nWilayah : `;
+    const url = `https://api.whatsapp.com/send?phone=${active.phone}&text=${encodeURIComponent(message)}`;
+    const next = (currentCsIndex + 1) % CS_LIST.length;
+
+    try {
+      localStorage.setItem("matrix_cs_rotation_index", String(next));
+    } catch {
+      // Navigasi WhatsApp tetap berjalan jika penyimpanan browser dibatasi.
+    }
+    setCurrentCsIndex(next);
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
   return (
-    <nav>
-      <div
-        ref={navRef}
-        className={`header-container ${isScrolled ? "scrolled" : ""}`}>
-        <div className="nav-container">
-          <div className="logo-container">
-            <Link to="/">
-              <img
-                loading="eager"
-                src="/images/logo-matrix-tutoring-putih.png"
-                alt="Matrix Tutoring"
-                className="logo-nav"
-              />
-            </Link>
-          </div>
+    <>
+      {/* Desktop & mobile header tetap ada di atas. */}
+      <nav aria-label="Navigasi atas Matrix Tutoring">
+        <div
+          ref={navRef}
+          className={`header-container ${isScrolled ? "scrolled" : ""}`}>
+          <div className="nav-container">
+            <div className="logo-container">
+              <Link to="/" aria-label="Kembali ke beranda Matrix Tutoring">
+                <img
+                  loading="eager"
+                  src="/images/logo-matrix-tutoring-putih.png"
+                  alt="Matrix Tutoring"
+                  className="logo-nav"
+                />
+              </Link>
+            </div>
 
-          <ul className="desktop-menu">
-            {Menus.map((menu) => (
-              <NavDescktop menu={menu} key={menu.name} />
-            ))}
-          </ul>
+            <ul className="desktop-menu">
+              {Menus.map((menu) => (
+                <NavDescktop menu={menu} key={menu.name} />
+              ))}
+            </ul>
 
-          <div className="auth-menu">
-            <div className="button-container">
+            <div className="auth-menu">
               <button
                 type="button"
                 onClick={handleConsultationClick}
@@ -140,15 +104,12 @@ const Nav = () => {
                 Konsultasi
               </button>
             </div>
-
-            <div className="mobile-menu">
-              <NavMobile Menus={Menus} />
-            </div>
           </div>
         </div>
-      </div>
-    </nav>
-  );
-};
+      </nav>
 
-export default Nav;
+      {/* Diletakkan di luar header yang punya backdrop-filter / stacking context. */}
+      <NavMobile Menus={Menus} />
+    </>
+  );
+}
