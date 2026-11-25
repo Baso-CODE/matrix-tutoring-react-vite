@@ -43,7 +43,7 @@ const FokusPersiapanTKA = ({ location }) => {
             {location ? `, termasuk di sekolah-sekolah ${location}` : ""}
           </b>
           . Sementara untuk jenjang SD dan SMP, TKA direncanakan akan mulai
-          dilaksanakan tahun 2026.
+          dilaksanakan tahun 2027.
         </p>
 
         <p>

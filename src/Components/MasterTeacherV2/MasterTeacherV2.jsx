@@ -12,7 +12,7 @@ const dummyMasterTeacher = [
   {
     id: "5731d31c-7454-45a5-ad68-be72cbe24133",
     nama: "Amilatun Nasika",
-    universitas: "ITB",
+    universitas: "ITB-AD",
     jurusan: "Manajemen",
     url_image:
       "/images/tutor/IMG07-03-2025_10-59-43-Kak-Amilatun-Nasika-S1-Manajemen-ITB.webp",
@@ -29,16 +29,16 @@ const dummyMasterTeacher = [
     MapelList: [{ title: "Biologi" }, { title: "IPA" }],
     Grades: [{ title: "SMP" }, { title: "SMA" }],
   },
-  {
-    id: "7447fb47-c123-45fd-bb13-f4520b11d212",
-    nama: "Aura Fathia",
-    universitas: "IPB",
-    jurusan: "KIMIA",
-    url_image:
-      "/images/tutor/IMG12-03-2025_11-07-20-Kak-Aura-Fathia-S1-Kimia-IPB.webp",
-    MapelList: [{ title: "Kimia" }, { title: "IPA" }],
-    Grades: [{ title: "SMA" }, { title: "UTBK" }],
-  },
+  // {
+  //   id: "7447fb47-c123-45fd-bb13-f4520b11d212",
+  //   nama: "Aura Fathia",
+  //   universitas: "IPB",
+  //   jurusan: "KIMIA",
+  //   url_image:
+  //     "/images/tutor/IMG12-03-2025_11-07-20-Kak-Aura-Fathia-S1-Kimia-IPB.webp",
+  //   MapelList: [{ title: "Kimia" }, { title: "IPA" }],
+  //   Grades: [{ title: "SMA" }, { title: "UTBK" }],
+  // },
   {
     id: "7a6a6ff7-0ec7-4733-8f03-c4093cff6579",
     nama: "Melinda Nur Pratiwi",
@@ -93,22 +93,22 @@ const dummyMasterTeacher = [
     id: "f652fb33-d771-4a0e-983e-b1d476b11c44",
     nama: "Kresno Dwi Poyono Atmojo Latifi",
     universitas: "UNJ",
-    jurusan: "Pendidikan",
+    jurusan: "Teknologi Pendidikan",
     url_image:
       "/images/tutor/IMG13-03-2025_13-32-25-Kak-Kresno-Dwi-Poyono-Atmojo-Latifi-Tek-Pendidikan-UNJ.webp",
     MapelList: [{ title: "Tematik" }, { title: "Bahasa Indonesia" }],
     Grades: [{ title: "SD" }, { title: "SMP" }],
   },
-  {
-    id: "f71ae992-a0fc-443a-8fb3-bc3f31d29409",
-    nama: "Asih Partiwi",
-    universitas: "IPB",
-    jurusan: "Statistika",
-    url_image:
-      "/images/tutor/IMG12-03-2025_11-09-27-Kak-Asih-Pertiwi-S1-Jurusan-Statistika-IPB.webp",
-    MapelList: [{ title: "Matematika" }, { title: "Statistika" }],
-    Grades: [{ title: "SMA" }, { title: "UTBK" }],
-  },
+  // {
+  //   id: "f71ae992-a0fc-443a-8fb3-bc3f31d29409",
+  //   nama: "Asih Partiwi",
+  //   universitas: "IPB",
+  //   jurusan: "Statistika",
+  //   url_image:
+  //     "/images/tutor/IMG12-03-2025_11-09-27-Kak-Asih-Pertiwi-S1-Jurusan-Statistika-IPB.webp",
+  //   MapelList: [{ title: "Matematika" }, { title: "Statistika" }],
+  //   Grades: [{ title: "SMA" }, { title: "UTBK" }],
+  // },
   {
     id: "f7c1f234-858e-46fb-ade8-5ba99ab08e9c",
     nama: "Ulfa Fauziah",

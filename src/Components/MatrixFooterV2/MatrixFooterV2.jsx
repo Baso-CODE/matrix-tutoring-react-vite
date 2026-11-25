@@ -23,7 +23,7 @@ const MatrixFooterV2 = () => {
       link: "https://api.whatsapp.com/send?phone=6285747281466&text=Halo%20Ms.%20Linda,%20saya%20tertarik%20dengan%20program%20Matrix%20Tutoring.%20Informasi%20dari%20website%20https://apps.bimbelmatrix.com/",
     },
     {
-      name: "Ms. Syifa",
+      name: "Ms. Syifa (Nasional)",
       phone: "08131971916",
       link: "https://api.whatsapp.com/send?phone=628131971916&text=Halo%20Ms.%20Syifa,%20saya%20tertarik%20dengan%20program%20Matrix%20Tutoring.%20Informasi%20dari%20website%20https://apps.bimbelmatrix.com/",
     },

@@ -742,3 +742,144 @@
     max-width: 80px;
   }
 }
+/* =========================================================
+   TESTIMONI V2 - LIQUID GLASS LOAD MORE
+   Tambahkan di akhir TestimoniOrtuSiswaV2.css
+========================================================= */
+#testimoni-ortu-siswa {
+  scroll-margin-top: calc(var(--navbar-height, 80px) + 16px);
+}
+.ortu-testimoni-v2-pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  text-align: center;
+}
+.ortu-testimoni-v2-count {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ortu-testimoni-v2-count strong {
+  color: #075bb5;
+  font-weight: 700;
+}
+.ortu-testimoni-v2-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.ortu-testimoni-v2-load-more {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  max-width: 100%;
+  padding: 12px 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid rgba(0, 104, 218, 0.22);
+  border-radius: 999px;
+  background: rgba(226, 240, 255, 0.95);
+  color: #0755a4;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(0, 104, 218, 0.07),
+    0 6px 16px rgba(0, 88, 185, 0.12);
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.ortu-testimoni-v2-load-more::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 16%;
+  right: 16%;
+  height: 1px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  pointer-events: none;
+}
+.ortu-testimoni-v2-load-more svg {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  transition: transform 180ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ortu-testimoni-v2-load-more:hover {
+    transform: translateY(-2px);
+    background-color: #d6eaff;
+    border-color: rgba(0, 104, 218, 0.36);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.95),
+      0 9px 22px rgba(0, 88, 185, 0.17);
+  }
+  .ortu-testimoni-v2-load-more:hover svg {
+    transform: translateY(2px);
+  }
+}
+.ortu-testimoni-v2-load-more:active {
+  transform: scale(0.97);
+}
+.ortu-testimoni-v2-load-more:focus-visible,
+.ortu-testimoni-v2-show-less:focus-visible {
+  outline: 2px solid #007bff;
+  outline-offset: 4px;
+}
+.ortu-testimoni-v2-show-less {
+  border: 0;
+  background: transparent;
+  color: #0755a4;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .ortu-testimoni-v2-load-more {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+@media (max-width: 767px) {
+  .ortu-testimoni-v2-pagination {
+    margin-top: 22px;
+  }
+  .ortu-testimoni-v2-load-more {
+    padding: 12px 20px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ortu-testimoni-v2-load-more,
+  .ortu-testimoni-v2-load-more svg {
+    transition: none;
+  }
+  .ortu-testimoni-v2-load-more:hover,
+  .ortu-testimoni-v2-load-more:active,
+  .ortu-testimoni-v2-load-more:hover svg {
+    transform: none;
+  }
+}
