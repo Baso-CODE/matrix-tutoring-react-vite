@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { FaStar } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
+import { FaSearchPlus, FaStar, FaTimes } from "react-icons/fa";
 import { Autoplay, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
@@ -120,26 +120,84 @@ const dummyMasterTeacher = [
     Grades: [{ title: "SMP" }, { title: "SMA" }, { title: "UTBK" }],
   },
 ];
-
+const bestTeacher = {
+  name: "Nurmala Fitriyani",
+  period: "October 2026",
+  image: "/images/best-teacher-october-2026.webp",
+};
 const MasterTeacherV2 = ({ location }) => {
   const swiperRef = useRef(null);
+  const dialogRef = useRef(null);
 
-  const handleMouseEnter = () => {
-    if (swiperRef.current && swiperRef.current.swiper) {
-      swiperRef.current.swiper.autoplay.stop();
+  const [isPosterOpen, setIsPosterOpen] = useState(false);
+
+  /* =========================================================
+     BEST TEACHER MODAL
+  ========================================================= */
+
+  const openPoster = () => {
+    const dialog = dialogRef.current;
+
+    if (!dialog || dialog.open) return;
+
+    dialog.showModal();
+    setIsPosterOpen(true);
+  };
+
+  const closePoster = () => {
+    dialogRef.current?.close();
+  };
+
+  const handleDialogClose = () => {
+    setIsPosterOpen(false);
+  };
+
+  const handleBackdropClick = (event) => {
+    if (event.target === event.currentTarget) {
+      closePoster();
     }
   };
 
+  /* Lock scroll dan pause swiper ketika modal terbuka */
+
+  useEffect(() => {
+    if (!isPosterOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const autoplay = swiperRef.current?.swiper?.autoplay;
+    const wasRunning = autoplay?.running;
+
+    document.body.style.overflow = "hidden";
+
+    autoplay?.stop();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+
+      if (wasRunning) {
+        autoplay?.start();
+      }
+    };
+  }, [isPosterOpen]);
+
+  /* =========================================================
+     SWIPER CONTROL
+  ========================================================= */
+
+  const handleMouseEnter = () => {
+    swiperRef.current?.swiper?.autoplay?.stop();
+  };
+
   const handleMouseLeave = () => {
-    if (swiperRef.current && swiperRef.current.swiper) {
-      swiperRef.current.swiper.autoplay.start();
+    if (!dialogRef.current?.open) {
+      swiperRef.current?.swiper?.autoplay?.start();
     }
   };
 
   const renderStars = (count) => {
     return (
       <div className="rating-stars">
-        {[...Array(count)].map((_, i) => (
+        {Array.from({ length: count }).map((_, i) => (
           <FaStar key={i} className="star-icon-master-teacher" />
         ))}
       </div>
@@ -147,79 +205,184 @@ const MasterTeacherV2 = ({ location }) => {
   };
 
   return (
-    <div className="container-full-master-teacher-v2">
-      <div className="container-all">
-        <div className="superparent-container-master-teacher-v2">
-          <h2 className="title-master-teacher-v2">MASTER TEACHER</h2>
-          <p className="child-title-master-teacher-v2">BERPENGALAMAN</p>
+    <>
+      <section className="container-full-master-teacher-v2">
+        <div className="container-all">
+          <div className="superparent-container-master-teacher-v2">
+            {/* HEADER */}
 
-          <div
-            className="container-master-teacher-v2"
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}>
-            <Swiper
-              ref={swiperRef}
-              loop={true}
-              slidesPerView={4}
-              spaceBetween={20}
-              pagination={{
-                clickable: true,
-              }}
-              autoplay={{
-                delay: 2000,
-                disableOnInteraction: false,
-              }}
-              modules={[Autoplay, Pagination]}
-              className="mySwiper"
-              breakpoints={{
-                320: { slidesPerView: 1, spaceBetween: 15 },
-                640: { slidesPerView: 2, spaceBetween: 15 },
-                1024: { slidesPerView: 3, spaceBetween: 20 },
-                1200: { slidesPerView: 4, spaceBetween: 20 },
-              }}>
-              {dummyMasterTeacher.map((tutor) => (
-                <SwiperSlide key={tutor.id}>
-                  <div className="card-master-teacher-v2">
-                    <div className="img-wrapper-master-teacher-v2">
-                      <img
-                        loading="lazy"
-                        src={tutor.url_image}
-                        alt={`Foto ${tutor.nama}, tutor ${tutor.jurusan} ${
-                          location ? `di ${location}` : "Indonesia"
-                        }`}
-                        className="img-card-master-teacher-v2"
-                      />
+            <h2 className="title-master-teacher-v2">MASTER TEACHER</h2>
+
+            <p className="child-title-master-teacher-v2">BERPENGALAMAN</p>
+
+            {/* =============================================
+                BEST TEACHER OF THE MONTH
+            ============================================= */}
+
+            <div className="best-teacher-highlight-v2">
+              <button
+                type="button"
+                className="best-teacher-card-v2"
+                onClick={openPoster}
+                aria-label={`Lihat penghargaan Best Teacher ${bestTeacher.name}`}
+                aria-haspopup="dialog"
+                aria-controls="best-teacher-dialog-v2">
+                <img
+                  src={bestTeacher.image}
+                  alt={`Best Teacher of the Month ${bestTeacher.period} - ${bestTeacher.name} - Matrix Tutoring`}
+                  loading="lazy"
+                  decoding="async"
+                  className="best-teacher-image-v2"
+                />
+
+                <span className="best-teacher-zoom-v2">
+                  <FaSearchPlus aria-hidden="true" />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="best-teacher-detail-button-v2"
+                onClick={openPoster}
+                aria-haspopup="dialog"
+                aria-controls="best-teacher-dialog-v2">
+                <FaSearchPlus aria-hidden="true" />
+                <span>Lihat Penghargaan</span>
+              </button>
+            </div>
+
+            {/* =============================================
+                MASTER TEACHER LAINNYA
+            ============================================= */}
+
+            <div className="master-teacher-divider-v2">
+              <span />
+              <p>Master Teacher Lainnya</p>
+              <span />
+            </div>
+
+            {/* SWIPER */}
+
+            <div
+              className="container-master-teacher-v2"
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}>
+              <Swiper
+                ref={swiperRef}
+                loop={true}
+                slidesPerView={1}
+                spaceBetween={20}
+                pagination={{
+                  clickable: true,
+                }}
+                autoplay={{
+                  delay: 2000,
+                  disableOnInteraction: false,
+                }}
+                modules={[Autoplay, Pagination]}
+                className="mySwiper"
+                breakpoints={{
+                  320: {
+                    slidesPerView: 1,
+                    spaceBetween: 15,
+                  },
+                  640: {
+                    slidesPerView: 2,
+                    spaceBetween: 15,
+                  },
+                  1024: {
+                    slidesPerView: 3,
+                    spaceBetween: 20,
+                  },
+                  1200: {
+                    slidesPerView: 4,
+                    spaceBetween: 20,
+                  },
+                }}>
+                {dummyMasterTeacher.map((tutor) => (
+                  <SwiperSlide key={tutor.id}>
+                    <div className="card-master-teacher-v2">
+                      <div className="img-wrapper-master-teacher-v2">
+                        <img
+                          loading="lazy"
+                          decoding="async"
+                          src={tutor.url_image}
+                          alt={`Foto ${tutor.nama}, tutor ${tutor.jurusan} ${
+                            location ? `di ${location}` : "Indonesia"
+                          }`}
+                          className="img-card-master-teacher-v2"
+                        />
+                      </div>
+
+                      <h3 className="nama-master-teacher-v2">{tutor.nama}</h3>
+
+                      <p className="mapel-master-teacher-v2">
+                        <strong>Tutor:</strong>{" "}
+                        {tutor.MapelList?.length > 0
+                          ? tutor.MapelList.map((mapel) => mapel.title).join(
+                              ", ",
+                            )
+                          : "Tidak ada data mata pelajaran"}
+                      </p>
+
+                      <p className="program-master-teacher-v2">
+                        <strong>Program:</strong>{" "}
+                        {tutor.Grades?.length > 0
+                          ? tutor.Grades.map((grade) => grade.title).join(", ")
+                          : "Tidak ada data program"}
+                      </p>
+
+                      <div className="rating-container-v2">
+                        {renderStars(5)}
+                      </div>
+
+                      <p className="univ-jurusan-text">
+                        {tutor.jurusan} - {tutor.universitas}
+                      </p>
                     </div>
-
-                    <h3 className="nama-master-teacher-v2">{tutor.nama}</h3>
-
-                    <p className="mapel-master-teacher-v2">
-                      <strong>Tutor:</strong>{" "}
-                      {tutor.MapelList && tutor.MapelList.length > 0
-                        ? tutor.MapelList.map((mapel) => mapel.title).join(", ")
-                        : "Tidak ada data mata pelajaran"}
-                    </p>
-
-                    <p className="program-master-teacher-v2">
-                      <strong>Program:</strong>{" "}
-                      {tutor.Grades && tutor.Grades.length > 0
-                        ? tutor.Grades.map((grade) => grade.title).join(", ")
-                        : "Tidak ada data program"}
-                    </p>
-
-                    <div className="rating-container-v2">{renderStars(5)}</div>
-
-                    <p className="univ-jurusan-text">
-                      {tutor.jurusan} - {tutor.universitas}
-                    </p>
-                  </div>
-                </SwiperSlide>
-              ))}
-            </Swiper>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+
+      {/* =============================================
+          BEST TEACHER POPUP
+      ============================================= */}
+
+      <dialog
+        ref={dialogRef}
+        id="best-teacher-dialog-v2"
+        className="best-teacher-dialog-v2"
+        aria-label={`Penghargaan Best Teacher ${bestTeacher.name}`}
+        onClose={handleDialogClose}
+        onClick={handleBackdropClick}>
+        <div className="best-teacher-modal-content-v2">
+          <div className="best-teacher-modal-header-v2">
+            <span>Best Teacher of the Month</span>
+
+            <button
+              type="button"
+              className="best-teacher-modal-close-v2"
+              onClick={closePoster}
+              aria-label="Tutup penghargaan"
+              autoFocus>
+              <FaTimes aria-hidden="true" />
+            </button>
+          </div>
+
+          {isPosterOpen && (
+            <img
+              src={bestTeacher.image}
+              alt={`Best Teacher of the Month ${bestTeacher.period} - ${bestTeacher.name}`}
+              className="best-teacher-modal-image-v2"
+            />
+          )}
+        </div>
+      </dialog>
+    </>
   );
 };
 

@@ -34,7 +34,7 @@
   padding-bottom: 55px !important; /* penting agar bullet tidak menimpa card */
 }
 
-.swiper-slide {
+.container-master-teacher-v2 .swiper-slide {
   height: auto !important;
   display: flex;
 }
@@ -197,5 +197,494 @@
 
   .container-master-teacher-v2 .mySwiper {
     padding-bottom: 50px !important;
+  }
+}
+
+/* =========================================================
+   BEST TEACHER - LIQUID GLASS
+========================================================= */
+
+.best-teacher-highlight-v2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 16px;
+
+  width: 100%;
+
+  margin: 0 auto 35px;
+}
+
+/* =========================================================
+   BEST TEACHER CARD
+========================================================= */
+
+.best-teacher-card-v2 {
+  position: relative;
+
+  display: block;
+
+  width: min(100%, 300px);
+
+  padding: 7px;
+
+  box-sizing: border-box;
+  overflow: hidden;
+
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 26px;
+
+  background: rgba(255, 255, 255, 0.2);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.15),
+    0 18px 40px rgba(0, 40, 110, 0.22);
+
+  cursor: zoom-in;
+  appearance: none;
+
+  transition:
+    transform 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.best-teacher-card-v2::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 12%;
+  right: 12%;
+
+  height: 1px;
+
+  background: rgba(255, 255, 255, 0.85);
+
+  pointer-events: none;
+}
+
+.best-teacher-card-v2:hover {
+  transform: translateY(-4px);
+
+  background: rgba(255, 255, 255, 0.28);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 24px 48px rgba(0, 40, 110, 0.28);
+}
+
+.best-teacher-card-v2:active {
+  transform: scale(0.985);
+}
+
+.best-teacher-image-v2 {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  aspect-ratio: 4 / 5;
+
+  object-fit: contain;
+
+  border-radius: 19px;
+}
+
+/* =========================================================
+   ZOOM INDICATOR
+========================================================= */
+
+.best-teacher-zoom-v2 {
+  position: absolute;
+
+  right: 17px;
+  bottom: 17px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+
+  background: rgba(8, 55, 135, 0.86);
+
+  color: #ffffff;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 5px 15px rgba(0, 35, 100, 0.25);
+
+  font-size: 15px;
+
+  pointer-events: none;
+}
+
+/* =========================================================
+   LIQUID GLASS BUTTON
+========================================================= */
+
+.best-teacher-detail-button-v2 {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  min-height: 44px;
+
+  padding: 11px 23px;
+
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.18);
+
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 8px 22px rgba(0, 40, 120, 0.16);
+
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.best-teacher-detail-button-v2:hover {
+  background: rgba(255, 255, 255, 0.3);
+
+  transform: translateY(-2px);
+}
+
+.best-teacher-detail-button-v2:active {
+  transform: scale(0.96);
+}
+
+/* =========================================================
+   MASTER TEACHER DIVIDER
+========================================================= */
+
+.master-teacher-divider-v2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 16px;
+
+  margin: 36px auto 25px;
+}
+
+.master-teacher-divider-v2 span {
+  width: 70px;
+  height: 1px;
+
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.master-teacher-divider-v2 p {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  text-align: center;
+}
+
+/* =========================================================
+   NATIVE DIALOG
+========================================================= */
+
+.best-teacher-dialog-v2 {
+  position: fixed;
+
+  inset: 0;
+
+  width: max-content;
+
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 40px);
+
+  margin: auto;
+  padding: 0;
+
+  border: none;
+  border-radius: 24px;
+
+  background: transparent;
+
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  color: #ffffff;
+}
+
+.best-teacher-dialog-v2[open] {
+  animation: bestTeacherModalInV2 0.25s ease-out;
+}
+
+/* =========================================================
+   MODAL BACKDROP
+========================================================= */
+
+.best-teacher-dialog-v2::backdrop {
+  background: rgba(3, 15, 35, 0.76);
+
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+
+  animation: bestTeacherBackdropInV2 0.2s ease;
+}
+
+/* =========================================================
+   LIQUID GLASS MODAL CONTENT
+========================================================= */
+
+.best-teacher-modal-content-v2 {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 10px;
+
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 24px;
+
+  background: rgba(20, 46, 86, 0.96);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 25px 70px rgba(0, 0, 0, 0.35);
+}
+
+/* =========================================================
+   MODAL HEADER
+========================================================= */
+
+.best-teacher-modal-header-v2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  width: 100%;
+
+  padding: 3px 3px 10px;
+
+  box-sizing: border-box;
+}
+
+.best-teacher-modal-header-v2 span {
+  color: #ffffff;
+
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* =========================================================
+   CLOSE BUTTON
+========================================================= */
+
+.best-teacher-modal-close-v2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 36px;
+  height: 36px;
+
+  padding: 0;
+
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.15);
+
+  color: #ffffff;
+
+  font-size: 15px;
+
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.best-teacher-modal-close-v2:hover {
+  background: rgba(255, 255, 255, 0.28);
+
+  transform: scale(1.05);
+}
+
+.best-teacher-modal-close-v2:active {
+  transform: scale(0.95);
+}
+
+/* =========================================================
+   MODAL IMAGE
+========================================================= */
+
+.best-teacher-modal-image-v2 {
+  display: block;
+
+  width: auto;
+  height: auto;
+
+  max-width: min(580px, calc(100vw - 56px));
+  max-height: calc(100dvh - 120px);
+
+  border-radius: 15px;
+
+  object-fit: contain;
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.best-teacher-card-v2:focus-visible,
+.best-teacher-detail-button-v2:focus-visible,
+.best-teacher-modal-close-v2:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   ANIMATION
+========================================================= */
+
+@keyframes bestTeacherModalInV2 {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bestTeacherBackdropInV2 {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+  .best-teacher-highlight-v2 {
+    gap: 12px;
+
+    margin-bottom: 24px;
+  }
+
+  .best-teacher-card-v2 {
+    width: min(100%, 250px);
+
+    padding: 5px;
+
+    border-radius: 21px;
+  }
+
+  .best-teacher-image-v2 {
+    border-radius: 16px;
+  }
+
+  .best-teacher-zoom-v2 {
+    right: 12px;
+    bottom: 12px;
+
+    width: 34px;
+    height: 34px;
+
+    font-size: 13px;
+  }
+
+  .best-teacher-detail-button-v2 {
+    padding: 10px 18px;
+
+    font-size: 0.8rem;
+  }
+
+  .master-teacher-divider-v2 {
+    gap: 10px;
+
+    margin: 26px auto 20px;
+  }
+
+  .master-teacher-divider-v2 span {
+    width: 35px;
+  }
+
+  .master-teacher-divider-v2 p {
+    font-size: 0.8rem;
+  }
+
+  .best-teacher-modal-content-v2 {
+    padding: 7px;
+
+    border-radius: 19px;
+  }
+
+  .best-teacher-modal-image-v2 {
+    border-radius: 12px;
+
+    max-width: calc(100vw - 48px);
+  }
+
+  .best-teacher-modal-header-v2 span {
+    font-size: 0.75rem;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .best-teacher-card-v2,
+  .best-teacher-detail-button-v2,
+  .best-teacher-modal-close-v2 {
+    transition: none;
+  }
+
+  .best-teacher-dialog-v2[open],
+  .best-teacher-dialog-v2::backdrop {
+    animation: none;
   }
 }
