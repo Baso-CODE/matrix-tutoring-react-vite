@@ -1,6 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { FaSearchPlus, FaStar, FaTimes } from "react-icons/fa";
-import { Autoplay, Pagination } from "swiper/modules";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  FaChevronLeft,
+  FaChevronRight,
+  FaSearchPlus,
+  FaStar,
+  FaTimes,
+} from "react-icons/fa";
+import { A11y, Autoplay, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
 import "swiper/css";
@@ -120,75 +126,85 @@ const dummyMasterTeacher = [
     Grades: [{ title: "SMP" }, { title: "SMA" }, { title: "UTBK" }],
   },
 ];
-const bestTeacher = {
-  name: "Nurmala Fitriyani",
-  period: "October 2026",
-  image: "/images/best-teacher-october-2026.webp",
-};
+
+// Urutan terbaru ke terlama. Tambahkan poster bulan baru di awal array.
+const bestTeachers = [
+  {
+    period: "October 2026",
+    image: "/images/best-teacher/best-teacher-october.webp",
+  },
+  {
+    period: "September 2026",
+    image: "/images/best-teacher/best-teacher-september.webp",
+  },
+  {
+    period: "August 2026",
+    image: "/images/best-teacher/best-teacher-august.webp",
+  },
+  { period: "July 2026", image: "/images/best-teacher/best-teacher-july.webp" },
+  { period: "June 2026", image: "/images/best-teacher/best-teacher-june.webp" },
+  { period: "May 2026", image: "/images/best-teacher/best-teacher-may.webp" },
+  {
+    period: "April 2026",
+    image: "/images/best-teacher/best-teacher-april.webp",
+  },
+  {
+    period: "March 2026",
+    image: "/images/best-teacher/best-teacher-march.webp",
+  },
+];
+
 const MasterTeacherV2 = ({ location }) => {
   const swiperRef = useRef(null);
+  const awardSwiperRef = useRef(null);
   const dialogRef = useRef(null);
+  const awardTriggerRef = useRef(null);
+  const isSwiperHovered = useRef(false);
+  const dialogId = useId();
+  const [activeAwardIndex, setActiveAwardIndex] = useState(0);
+  const [selectedAward, setSelectedAward] = useState(null);
+  const isPosterOpen = selectedAward !== null;
 
-  const [isPosterOpen, setIsPosterOpen] = useState(false);
-
-  /* =========================================================
-     BEST TEACHER MODAL
-  ========================================================= */
-
-  const openPoster = () => {
+  const openPoster = (award, trigger) => {
     const dialog = dialogRef.current;
-
     if (!dialog || dialog.open) return;
-
+    awardTriggerRef.current = trigger;
     dialog.showModal();
-    setIsPosterOpen(true);
+    swiperRef.current?.swiper?.autoplay?.stop();
+    setSelectedAward(award);
   };
 
-  const closePoster = () => {
-    dialogRef.current?.close();
-  };
+  const closePoster = () => dialogRef.current?.close();
 
   const handleDialogClose = () => {
-    setIsPosterOpen(false);
+    setSelectedAward(null);
+    const swiper = swiperRef.current?.swiper;
+    if (!isSwiperHovered.current && swiper && !swiper.destroyed) {
+      swiper.autoplay?.start();
+    }
+    awardTriggerRef.current?.focus({ preventScroll: true });
   };
 
   const handleBackdropClick = (event) => {
-    if (event.target === event.currentTarget) {
-      closePoster();
-    }
+    if (event.target === event.currentTarget) closePoster();
   };
-
-  /* Lock scroll dan pause swiper ketika modal terbuka */
 
   useEffect(() => {
     if (!isPosterOpen) return;
-
     const previousOverflow = document.body.style.overflow;
-    const autoplay = swiperRef.current?.swiper?.autoplay;
-    const wasRunning = autoplay?.running;
-
     document.body.style.overflow = "hidden";
-
-    autoplay?.stop();
-
     return () => {
       document.body.style.overflow = previousOverflow;
-
-      if (wasRunning) {
-        autoplay?.start();
-      }
     };
   }, [isPosterOpen]);
 
-  /* =========================================================
-     SWIPER CONTROL
-  ========================================================= */
-
   const handleMouseEnter = () => {
+    isSwiperHovered.current = true;
     swiperRef.current?.swiper?.autoplay?.stop();
   };
 
   const handleMouseLeave = () => {
+    isSwiperHovered.current = false;
     if (!dialogRef.current?.open) {
       swiperRef.current?.swiper?.autoplay?.start();
     }
@@ -220,32 +236,124 @@ const MasterTeacherV2 = ({ location }) => {
             ============================================= */}
 
             <div className="best-teacher-highlight-v2">
-              <button
-                type="button"
-                className="best-teacher-card-v2"
-                onClick={openPoster}
-                aria-label={`Lihat penghargaan Best Teacher ${bestTeacher.name}`}
-                aria-haspopup="dialog"
-                aria-controls="best-teacher-dialog-v2">
-                <img
-                  src={bestTeacher.image}
-                  alt={`Best Teacher of the Month ${bestTeacher.period} - ${bestTeacher.name} - Matrix Tutoring`}
-                  loading="lazy"
-                  decoding="async"
-                  className="best-teacher-image-v2"
-                />
+              <div className="best-teacher-heading-v2">
+                <h3>Best Teacher of the Month</h3>
+                <p>Apresiasi untuk guru terbaik Matrix Tutoring</p>
+              </div>
 
-                <span className="best-teacher-zoom-v2">
-                  <FaSearchPlus aria-hidden="true" />
+              <Swiper
+                ref={awardSwiperRef}
+                modules={[A11y]}
+                a11y={{
+                  enabled: true,
+                  containerMessage: "Carousel penghargaan Best Teacher",
+                }}
+                slidesPerView={1}
+                spaceBetween={16}
+                speed={350}
+                rewind={bestTeachers.length > 1}
+                allowTouchMove={bestTeachers.length > 1}
+                grabCursor={bestTeachers.length > 1}
+                watchOverflow
+                onSlideChange={(swiper) =>
+                  setActiveAwardIndex(swiper.activeIndex)
+                }
+                className="best-teacher-swiper-v2">
+                {bestTeachers.map((award, index) => (
+                  <SwiperSlide key={award.image}>
+                    <div className="best-teacher-slide-inner-v2">
+                      <button
+                        type="button"
+                        className="best-teacher-card-v2"
+                        onClick={(event) =>
+                          openPoster(award, event.currentTarget)
+                        }
+                        tabIndex={activeAwardIndex === index ? 0 : -1}
+                        aria-label={`Perbesar poster Best Teacher ${award.period}`}
+                        aria-haspopup="dialog"
+                        aria-controls={dialogId}>
+                        <img
+                          src={award.image}
+                          alt={`Poster Best Teacher of the Month ${award.period} - Matrix Tutoring`}
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
+                          className="best-teacher-image-v2"
+                        />
+                        <span
+                          className="best-teacher-zoom-v2"
+                          aria-hidden="true">
+                          <FaSearchPlus />
+                        </span>
+                      </button>
+                    </div>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+
+              <div
+                className="best-teacher-meta-v2"
+                aria-live="polite"
+                aria-atomic="true">
+                <p>{bestTeachers[activeAwardIndex]?.period}</p>
+                <span>
+                  {activeAwardIndex + 1} / {bestTeachers.length}
                 </span>
-              </button>
+              </div>
 
+              {bestTeachers.length > 1 && (
+                <div className="best-teacher-controls-v2">
+                  <button
+                    type="button"
+                    className="best-teacher-arrow-v2"
+                    aria-label="Best Teacher sebelumnya"
+                    onClick={() => awardSwiperRef.current?.swiper?.slidePrev()}>
+                    <FaChevronLeft aria-hidden="true" />
+                  </button>
+                  <div
+                    className="best-teacher-dots-v2"
+                    role="group"
+                    aria-label="Pilih bulan penghargaan">
+                    {bestTeachers.map((award, index) => (
+                      <button
+                        key={award.image}
+                        type="button"
+                        className={`best-teacher-dot-v2${activeAwardIndex === index ? " is-active" : ""}`}
+                        aria-label={`Lihat penghargaan ${award.period}`}
+                        aria-current={
+                          activeAwardIndex === index ? "true" : undefined
+                        }
+                        onClick={() =>
+                          awardSwiperRef.current?.swiper?.slideTo(index)
+                        }>
+                        <span aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="best-teacher-arrow-v2"
+                    aria-label="Best Teacher berikutnya"
+                    onClick={() => awardSwiperRef.current?.swiper?.slideNext()}>
+                    <FaChevronRight aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+
+              <p className="best-teacher-hint-v2">
+                Geser atau klik panah untuk mengganti bulan.
+              </p>
               <button
                 type="button"
                 className="best-teacher-detail-button-v2"
-                onClick={openPoster}
+                onClick={(event) =>
+                  openPoster(
+                    bestTeachers[activeAwardIndex],
+                    event.currentTarget,
+                  )
+                }
                 aria-haspopup="dialog"
-                aria-controls="best-teacher-dialog-v2">
+                aria-controls={dialogId}>
                 <FaSearchPlus aria-hidden="true" />
                 <span>Lihat Penghargaan</span>
               </button>
@@ -354,14 +462,14 @@ const MasterTeacherV2 = ({ location }) => {
 
       <dialog
         ref={dialogRef}
-        id="best-teacher-dialog-v2"
+        id={dialogId}
         className="best-teacher-dialog-v2"
-        aria-label={`Penghargaan Best Teacher ${bestTeacher.name}`}
+        aria-label={`Penghargaan Best Teacher ${selectedAward?.period ?? "Matrix Tutoring"}`}
         onClose={handleDialogClose}
         onClick={handleBackdropClick}>
         <div className="best-teacher-modal-content-v2">
           <div className="best-teacher-modal-header-v2">
-            <span>Best Teacher of the Month</span>
+            <span>Best Teacher • {selectedAward?.period}</span>
 
             <button
               type="button"
@@ -373,10 +481,10 @@ const MasterTeacherV2 = ({ location }) => {
             </button>
           </div>
 
-          {isPosterOpen && (
+          {selectedAward && (
             <img
-              src={bestTeacher.image}
-              alt={`Best Teacher of the Month ${bestTeacher.period} - ${bestTeacher.name}`}
+              src={selectedAward.image}
+              alt={`Best Teacher of the Month ${selectedAward.period} - Matrix Tutoring`}
               className="best-teacher-modal-image-v2"
             />
           )}
