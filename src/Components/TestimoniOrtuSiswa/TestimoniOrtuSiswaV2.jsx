@@ -1,6 +1,12 @@
-import { useEffect, useState } from "react";
-import { FiChevronDown, FiX, FiZoomIn } from "react-icons/fi";
+import { useEffect, useId, useRef, useState } from "react";
+import { FiPause, FiPlay, FiX, FiZoomIn } from "react-icons/fi";
 import "./TestimoniOrtuSiswaV2.css";
+
+import { A11y, Autoplay, Pagination } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+
+import "swiper/css";
+import "swiper/css/pagination";
 
 const testimonialDummyData = [
   {
@@ -454,76 +460,130 @@ const testimonialDummyData = [
   },
 ];
 
-const DESKTOP_QUERY = "(min-width: 1024px)";
-
-const getBatchSize = () =>
-  typeof window !== "undefined" && window.matchMedia(DESKTOP_QUERY).matches
-    ? 9
-    : 8;
-
 export default function TestimoniOrtuSiswaV2() {
+  const dialogRef = useRef(null);
+  const triggerRef = useRef(null);
+  const dialogId = useId();
+
+  const pointerRef = useRef({
+    x: 0,
+    y: 0,
+    moved: false,
+  });
+
+  const [swiper, setSwiper] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
-  const [batchSize, setBatchSize] = useState(getBatchSize);
-  const [visiblePages, setVisiblePages] = useState(1);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [canSlide, setCanSlide] = useState(false);
 
-  useEffect(() => {
-    const media = window.matchMedia(DESKTOP_QUERY);
-    const updateBatchSize = () => setBatchSize(media.matches ? 9 : 8);
+  const [reducedMotion, setReducedMotion] = useState(() => {
+    if (typeof window === "undefined") return false;
 
-    updateBatchSize();
-
-    if (media.addEventListener) {
-      media.addEventListener("change", updateBatchSize);
-      return () => media.removeEventListener("change", updateBatchSize);
-    }
-
-    // Fallback untuk Safari versi lama.
-    media.addListener(updateBatchSize);
-    return () => media.removeListener(updateBatchSize);
-  }, []);
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
 
   const totalItems = testimonialDummyData.length;
-  const visibleCount = Math.min(visiblePages * batchSize, totalItems);
-  const visibleItems = testimonialDummyData.slice(0, visibleCount);
-  const hasMore = visibleCount < totalItems;
+  const isModalOpen = selectedItem !== null;
 
-  const handleLoadMore = () => {
-    setVisiblePages((previous) => previous + 1);
+  /* =======================================================
+     REDUCED MOTION
+  ======================================================= */
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const handleChange = (event) => {
+      setReducedMotion(event.matches);
+    };
+
+    if (media.addEventListener) {
+      media.addEventListener("change", handleChange);
+
+      return () => {
+        media.removeEventListener("change", handleChange);
+      };
+    }
+
+    media.addListener(handleChange);
+
+    return () => {
+      media.removeListener(handleChange);
+    };
+  }, []);
+
+  /* =======================================================
+     LIGHTBOX HANDLER
+  ======================================================= */
+
+  const openTestimonial = (item, trigger) => {
+    const dialog = dialogRef.current;
+
+    if (!dialog || dialog.open) return;
+
+    triggerRef.current = trigger;
+
+    swiper?.autoplay?.stop();
+
+    setSelectedItem(item);
+
+    dialog.showModal();
   };
 
-  const handleShowLess = () => {
-    setVisiblePages(1);
-    document.getElementById("testimoni-ortu-siswa")?.scrollIntoView({
-      block: "start",
-      behavior: "auto",
+  const closeTestimonial = () => {
+    dialogRef.current?.close();
+  };
+
+  const handleDialogClose = () => {
+    setSelectedItem(null);
+
+    triggerRef.current?.focus({
+      preventScroll: true,
     });
   };
 
-  useEffect(() => {
-    if (!selectedItem) return;
+  /* =======================================================
+     AUTOPLAY CONTROL
+  ======================================================= */
 
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setSelectedItem(null);
-      }
-    };
+  useEffect(() => {
+    if (!swiper || swiper.destroyed) return;
+
+    if (isModalOpen || isPaused || isHovered || reducedMotion || !canSlide) {
+      swiper.autoplay?.stop();
+    } else if (!swiper.autoplay?.running) {
+      swiper.autoplay?.start();
+    }
+  }, [swiper, isModalOpen, isPaused, isHovered, reducedMotion, canSlide]);
+
+  /* =======================================================
+     BACKGROUND SCROLL LOCK
+  ======================================================= */
+
+  useEffect(() => {
+    if (!isModalOpen) return;
 
     const previousOverflow = document.body.style.overflow;
 
     document.body.style.overflow = "hidden";
 
-    window.addEventListener("keydown", handleKeyDown);
-
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [selectedItem]);
+  }, [isModalOpen]);
+
+  /* =======================================================
+     RENDER
+  ======================================================= */
 
   return (
     <>
       <section id="testimoni-ortu-siswa" className="ortu-testimoni-v2-section">
         <div className="ortu-testimoni-v2-container">
+          {/* =============================================
+              HEADER
+          ============================================== */}
+
           <div className="ortu-testimoni-v2-header">
             <span className="ortu-testimoni-v2-badge">Cerita Mereka</span>
 
@@ -538,106 +598,271 @@ export default function TestimoniOrtuSiswaV2() {
             </p>
           </div>
 
-          <div id="ortu-testimoni-v2-grid" className="ortu-testimoni-v2-grid">
-            {visibleItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className="ortu-testimoni-v2-card"
-                onClick={() => setSelectedItem(item)}
-                aria-label={`Lihat testimoni ${item.studentName}`}>
-                <div className="ortu-testimoni-v2-image-wrapper">
-                  <img
-                    src={item.image}
-                    alt={item.alt}
-                    loading="lazy"
-                    className="ortu-testimoni-v2-image"
-                  />
+          {/* =============================================
+              LIQUID GLASS SWIPER
+          ============================================== */}
 
-                  <div className="ortu-testimoni-v2-overlay">
-                    <span className="ortu-testimoni-v2-zoom">
-                      <FiZoomIn />
-                    </span>
-                  </div>
-                </div>
+          {totalItems > 0 && (
+            <div
+              className="ortu-testimoni-v2-glass-wrapper"
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") {
+                  setIsHovered(true);
+                }
+              }}
+              onPointerLeave={() => {
+                setIsHovered(false);
+              }}>
+              <Swiper
+                onSwiper={(instance) => {
+                  setSwiper(instance);
+                  setCanSlide(!instance.isLocked);
 
-                <div className="ortu-testimoni-v2-info">
-                  <p className="ortu-testimoni-v2-student">
-                    {item.studentName}
-                  </p>
+                  if (reducedMotion || instance.isLocked) {
+                    instance.autoplay?.stop();
+                  }
+                }}
+                onLock={() => setCanSlide(false)}
+                onUnlock={() => setCanSlide(true)}
+                modules={[Autoplay, Pagination, A11y]}
+                slidesPerView={2}
+                spaceBetween={10}
+                speed={reducedMotion ? 0 : 550}
+                rewind={totalItems > 1}
+                watchOverflow={true}
+                preventClicks={true}
+                preventClicksPropagation={true}
+                grabCursor={true}
+                pagination={{
+                  clickable: true,
+                  dynamicBullets: true,
+                  dynamicMainBullets: 3,
+                }}
+                autoplay={{
+                  delay: 3000,
+                  disableOnInteraction: false,
+                  pauseOnMouseEnter: false,
+                }}
+                breakpoints={{
+                  0: {
+                    slidesPerView: 2,
+                    spaceBetween: 10,
+                  },
+                  480: {
+                    slidesPerView: 2,
+                    spaceBetween: 12,
+                  },
+                  768: {
+                    slidesPerView: 2,
+                    spaceBetween: 18,
+                  },
+                  1025: {
+                    slidesPerView: 3,
+                    spaceBetween: 24,
+                  },
+                }}
+                className="ortu-testimoni-v2-swiper">
+                {testimonialDummyData.map((item) => (
+                  <SwiperSlide
+                    key={item.id}
+                    className="ortu-testimoni-v2-slide">
+                    {/* =====================================
+                        CLICKABLE TESTIMONIAL CARD
+                    ====================================== */}
 
-                  <div className="ortu-testimoni-v2-meta">
-                    <span className="ortu-testimoni-v2-parent">
-                      {item.parentName}
-                    </span>
+                    <button
+                      type="button"
+                      className="ortu-testimoni-v2-card"
+                      aria-label={`Perbesar testimoni ${item.studentName}`}
+                      aria-haspopup="dialog"
+                      aria-controls={dialogId}
+                      onPointerDown={(event) => {
+                        pointerRef.current = {
+                          x: event.clientX,
+                          y: event.clientY,
+                          moved: false,
+                        };
+                      }}
+                      onPointerMove={(event) => {
+                        const distance = Math.hypot(
+                          event.clientX - pointerRef.current.x,
+                          event.clientY - pointerRef.current.y,
+                        );
 
-                    <span className="ortu-testimoni-v2-grade">
-                      {item.grade}
-                    </span>
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
+                        if (distance > 8) {
+                          pointerRef.current.moved = true;
+                        }
+                      }}
+                      onPointerCancel={() => {
+                        pointerRef.current.moved = true;
+                      }}
+                      onClick={(event) => {
+                        if (event.defaultPrevented) return;
 
-          <div className="ortu-testimoni-v2-pagination">
-            <p className="ortu-testimoni-v2-count" aria-live="polite">
-              Menampilkan <strong>{visibleCount}</strong> dari {totalItems}{" "}
-              testimoni
+                        // Jangan buka popup saat swipe.
+                        if (event.detail !== 0 && pointerRef.current.moved) {
+                          return;
+                        }
+
+                        openTestimonial(item, event.currentTarget);
+                      }}>
+                      {/* IMAGE */}
+
+                      <div className="ortu-testimoni-v2-image-wrapper">
+                        <img
+                          src={item.image}
+                          alt={item.alt}
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
+                          className="ortu-testimoni-v2-image"
+                        />
+
+                        <div
+                          className="ortu-testimoni-v2-overlay"
+                          aria-hidden="true"
+                        />
+
+                        <span
+                          className="ortu-testimoni-v2-zoom"
+                          aria-hidden="true">
+                          <FiZoomIn />
+                        </span>
+                      </div>
+
+                      {/* STUDENT INFORMATION */}
+
+                      <div className="ortu-testimoni-v2-info">
+                        <p className="ortu-testimoni-v2-student">
+                          {item.studentName}
+                        </p>
+
+                        <div className="ortu-testimoni-v2-meta">
+                          <span className="ortu-testimoni-v2-parent">
+                            {item.parentName}
+                          </span>
+
+                          <span className="ortu-testimoni-v2-grade">
+                            {item.grade}
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            </div>
+          )}
+
+          {/* =============================================
+              EMPTY STATE
+          ============================================== */}
+
+          {totalItems === 0 && (
+            <p className="ortu-testimoni-v2-empty">
+              Belum ada testimoni yang tersedia.
             </p>
+          )}
 
-            <div className="ortu-testimoni-v2-actions">
-              {hasMore && (
+          {/* =============================================
+              CAROUSEL CONTROLS
+          ============================================== */}
+
+          {totalItems > 0 && (
+            <div className="ortu-testimoni-v2-controls">
+              <div className="ortu-testimoni-v2-instruction">
+                <FiZoomIn aria-hidden="true" />
+
+                <span>Klik gambar untuk memperbesar</span>
+              </div>
+
+              {canSlide && !reducedMotion && (
                 <button
                   type="button"
-                  className="ortu-testimoni-v2-load-more"
-                  aria-controls="ortu-testimoni-v2-grid"
-                  onClick={handleLoadMore}>
-                  <span>Lihat Testimoni Lainnya</span>
-                  <FiChevronDown aria-hidden="true" />
-                </button>
-              )}
-
-              {visiblePages > 1 && (
-                <button
-                  type="button"
-                  className="ortu-testimoni-v2-show-less"
-                  aria-controls="ortu-testimoni-v2-grid"
-                  onClick={handleShowLess}>
-                  Tampilkan Lebih Sedikit
+                  className="ortu-testimoni-v2-autoplay"
+                  aria-label={
+                    isPaused
+                      ? "Jalankan autoplay testimoni"
+                      : "Jeda autoplay testimoni"
+                  }
+                  onClick={() => {
+                    setIsPaused((previous) => !previous);
+                  }}>
+                  {isPaused ? (
+                    <FiPlay aria-hidden="true" />
+                  ) : (
+                    <FiPause aria-hidden="true" />
+                  )}
                 </button>
               )}
             </div>
-          </div>
+          )}
         </div>
       </section>
 
-      {selectedItem && (
-        <div
-          className="ortu-testimoni-v2-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Testimoni ${selectedItem.studentName}`}
-          onClick={() => setSelectedItem(null)}>
-          <button
-            type="button"
-            className="ortu-testimoni-v2-close"
-            aria-label="Tutup testimoni"
-            onClick={() => setSelectedItem(null)}>
-            <FiX />
-          </button>
+      {/* ===================================================
+          NATIVE LIQUID GLASS LIGHTBOX
+      ==================================================== */}
 
-          <div
-            className="ortu-testimoni-v2-lightbox-content"
-            onClick={(event) => event.stopPropagation()}>
-            <img
-              src={selectedItem.image}
-              alt={selectedItem.alt}
-              className="ortu-testimoni-v2-lightbox-image"
-            />
+      <dialog
+        ref={dialogRef}
+        id={dialogId}
+        className="ortu-testimoni-v2-dialog"
+        aria-label={`Testimoni ${
+          selectedItem?.studentName || "Matrix Tutoring"
+        }`}
+        onClose={handleDialogClose}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            closeTestimonial();
+          }
+        }}>
+        <div className="ortu-testimoni-v2-dialog-content">
+          {/* ===============================================
+              POPUP HEADER
+          ================================================ */}
+
+          <div className="ortu-testimoni-v2-dialog-header">
+            <div className="ortu-testimoni-v2-dialog-title">
+              <h3>Testimoni Ortu & Siswa</h3>
+
+              {selectedItem && (
+                <>
+                  <p>
+                    {selectedItem.studentName} — {selectedItem.grade}
+                  </p>
+
+                  <span>{selectedItem.parentName}</span>
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="ortu-testimoni-v2-dialog-close"
+              aria-label="Tutup testimoni"
+              onClick={closeTestimonial}>
+              <FiX aria-hidden="true" />
+            </button>
           </div>
+
+          {/* ===============================================
+              FULL SIZE TESTIMONIAL IMAGE
+          ================================================ */}
+
+          {selectedItem && (
+            <div className="ortu-testimoni-v2-dialog-image-wrapper">
+              <img
+                src={selectedItem.image}
+                alt={selectedItem.alt}
+                loading="eager"
+                decoding="async"
+                className="ortu-testimoni-v2-dialog-image"
+              />
+            </div>
+          )}
         </div>
-      )}
+      </dialog>
     </>
   );
 }
