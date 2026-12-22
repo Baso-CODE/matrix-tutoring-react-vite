@@ -9,7 +9,7 @@ export async function getHeroLesPrivateByProgram(program) {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error("gagal  get kota" || result.message);
+      throw new Error(result.message || "Gagal mengambil hero les privat");
     }
     return result;
   } catch (error) {

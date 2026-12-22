@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import "./MoreModal.css";
 import { Link } from "react-router-dom";
 import { X, List } from "lucide-react";
