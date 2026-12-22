@@ -36,8 +36,9 @@ const ListKecamatan = () => {
       </div>
       <div className="parent-list-kota">
         {kecamatan.length > 0 ? (
-          kecamatan.map((item, index) => (
+          kecamatan.map((item) => (
             <Link
+              key={item.slug}
               to={`/les-privat-di-kota/${kotaSlug}/${kabupatenSlug}/${item.slug}`}
               className="btn-kota">
               {item.kecamatan}
